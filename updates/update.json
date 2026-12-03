@@ -1,1 +1,12 @@
-
+{
+  "manifest_version": 1,
+  "project": "Complete Bible Library",
+  "repository": "LucienDeath/Complete-Bible-Library",
+  "latest_app_version": "0.1.0",
+  "minimum_supported_version": "0.1.0",
+  "app_release_url": "",
+  "library_version": "1.0.0",
+  "library_release_url": "",
+  "last_updated": "2026-12-03",
+  "updates": []
+}
