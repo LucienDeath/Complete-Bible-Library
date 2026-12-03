@@ -1,0 +1,21 @@
+PHASE 13 — IN-APP UPDATE CENTER
+
+Implemented in source:
+- Added an Updates tab to the Android app itself.
+- Added configurable HTTPS update-manifest URL and trusted Ed25519 public key.
+- Added manual signed-release check.
+- Added signed manifest verification and APK SHA-256 verification.
+- Added APK package-name check to prevent installing a different package.
+- Added Android PackageInstaller handoff; system confirmation remains required.
+- Added app-version-triggered bundled-library migration.
+- Migration stages the new bundled SQLite database and copies forward user tables: bookmarks, reading_history, study_notes, verse_highlights, reading_plan_progress.
+- Added update publishing guide and trust-key setup instructions.
+
+Version code: 13
+Version name: 0.13-update-center-alpha
+
+Important: No publisher update endpoint or signing public key is preconfigured. Configure these in the app after the publisher hosts signed releases. The update center is not a claim that a public release feed exists today.
+
+Database migration relies on stable book_id and verse_id values for unchanged content. Release QA must verify these IDs and the copied user data before distribution.
+
+Build validation: source-level checks only; Android SDK/Gradle build and device install tests are not available in this environment. This package is not an APK.

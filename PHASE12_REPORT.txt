@@ -1,0 +1,21 @@
+PHASE 12 — OFFLINE ANDROID SOURCE PROJECT
+
+Architecture:
+- Native Android Activity hosts a WebView.
+- NanoHTTPD serves the reader UI and JSON API on loopback only.
+- SQLite database is bundled in app assets and copied into app-private storage at first launch.
+- Python and Termux are no longer runtime requirements for this Android project.
+
+Data retained:
+- Phase 11 database, including KJV 1769 default, WEB Classic, Brenton, separate Greek Daniel/Esther catalog entries, and 507,748 imported KJV cross-reference links.
+
+Validation performed in this environment:
+- Source files and bundled database presence checked.
+- Database integrity and foreign-key checks are run separately against the bundled database.
+- Android compilation/device test unavailable: Android SDK, Gradle and build-tools are not installed in this environment.
+
+Known caveats:
+- Alpha implementation; build and device QA required.
+- FTS5 requires a modern Android SQLite runtime; project minSdk set to API 30.
+- Large bundled database; allow several hundred MB for install and first-launch copy.
+- The API implementation must be tested against all UI flows on an actual Android device before release.

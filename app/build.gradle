@@ -1,0 +1,17 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'org.completebiblelibrary'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.completebiblelibrary'
+        minSdk 30
+        targetSdk 35
+        versionCode 13
+        versionName '0.13-update-center-alpha'
+    }
+}
+
+dependencies {
+    implementation 'org.nanohttpd:nanohttpd:2.3.1'
+}

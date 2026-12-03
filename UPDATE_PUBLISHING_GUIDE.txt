@@ -1,0 +1,45 @@
+THE COMPLETE BIBLE LIBRARY — UPDATE CENTER (PHASE 13)
+
+WHAT THE IN-APP UPDATER DOES
+- Update screen is part of the app navigation.
+- User manually checks a publisher-provided HTTPS JSON manifest.
+- Manifest must be signed with Ed25519. The user configures the publisher's Base64 X.509 public key.
+- APK SHA-256 is checked after download; the Ed25519 signature covers the version, URL, hash, and release notes.
+- The APK package name must match org.completebiblelibrary.
+- Android PackageInstaller handles the final installation and displays the system confirmation. The app cannot silently install itself.
+- On an app version upgrade, the new bundled SQLite library is staged and replaces the old content database. User tables (bookmarks, reading history, study notes, highlights, and reading-plan progress) are copied forward. Release maintainers MUST preserve existing book_id and verse_id values for unchanged passages.
+
+UPDATE MANIFEST FORMAT
+Serve a JSON file over HTTPS with these fields:
+{
+  "versionCode": 14,
+  "versionName": "0.14",
+  "apkUrl": "https://updates.example.org/cbl/complete-bible-library-0.14.apk",
+  "sha256": "64 lowercase hexadecimal characters",
+  "releaseNotes": "Added ...; corrected ...",
+  "signature": "Base64 Ed25519 signature"
+}
+
+The exact UTF-8 message signed is (no trailing newline):
+versionCode + "\n" + versionName + "\n" + apkUrl + "\n" + sha256 + "\n" + releaseNotes
+
+KEY SETUP
+1. Generate a dedicated Ed25519 release key pair on a trusted offline computer:
+   openssl genpkey -algorithm ED25519 -out cbl-release-private.pem
+   openssl pkey -in cbl-release-private.pem -pubout -outform DER -out cbl-release-public.der
+2. Base64-encode cbl-release-public.der (single line) and enter that value in the app's Update screen. Keep the private key offline and never include it in the Android project or update server.
+3. Build and sign the APK using Android Studio/Gradle. The Android APK signing key and this manifest-signing key serve different purposes; protect both.
+4. Calculate SHA-256 of the final APK. Create the canonical message above and sign it:
+   openssl pkeyutl -sign -inkey cbl-release-private.pem -rawin -in canonical-message.txt -out signature.bin
+   Base64-encode signature.bin for the manifest's signature field.
+5. Publish the APK and manifest over HTTPS. Do not redirect either URL.
+6. Increase versionCode for every app release. Never reuse a versionCode.
+
+CONTENT ADDITIONS
+Newly discovered books, translations, corrections, metadata, and cross-reference additions are delivered in a new signed app release containing the updated library.sqlite. The first launch after updating stages the new database and retains user-created records. Before publishing, validate the new SQLite file, check foreign keys, and verify stable IDs. A future dedicated content-only patch channel can reduce download size; Phase 13 currently uses the complete bundled library with the APK release.
+
+IMPORTANT LIMITATIONS
+- No public update server or publisher key is preconfigured. This is deliberate: the project does not invent or trust an unknown publisher endpoint. The user/publisher must configure a trusted HTTPS manifest and public key.
+- This is Android source code, not a compiled APK. Android Studio build and physical-device testing are still required.
+- Android may require the user to allow installation of updates from this app, and the operating system will ask for confirmation.
+- If the database upgrade fails, the app keeps the previous database and reports startup failure rather than intentionally replacing it with an unverified file.

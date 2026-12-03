@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1e2a26"><title>The Complete Bible Library</title>
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <button class="menu" id="menuBtn" aria-label="Open navigation">☰</button>
+  <div class="brand"><div class="seal">✥</div><div><strong>The Complete Bible Library</strong><small>Scripture · Study · Archive</small></div></div>
+  <button class="iconbtn" id="themeBtn" title="Toggle appearance">◐</button>
+</header>
+<div class="shell">
+<aside class="sidebar" id="sidebar">
+  <div class="navtabs">
+    <button class="navtab active" data-view="reader">Read</button>
+    <button class="navtab" data-view="search">Search</button>
+    <button class="navtab" data-view="saved">Saved</button>
+    <button class="navtab" data-view="plans">Plans</button>
+    <button class="navtab" data-view="updates">Updates</button>
+  </div>
+  <div class="sideblock">
+    <label for="edition">Reading edition</label>
+    <select id="edition"></select>
+  </div>
+  <div class="sideblock">
+    <label for="bookSelect">Book</label>
+    <select id="bookSelect"></select>
+  </div>
+  <div class="sideblock">
+    <label>Chapter</label><div class="chaptergrid" id="chapterGrid"></div>
+  </div>
+  <div class="sidebarfoot">Offline library • Local database</div>
+</aside>
+<main class="main">
+  <section id="readerView" class="view">
+    <div class="breadcrumbs"><span>LIBRARY</span><span> / </span><span id="crumbBook">GENESIS</span></div>
+    <div class="readerhead">
+      <div><div class="eyebrow" id="collectionLabel">OLD TESTAMENT</div><h1 id="chapterTitle">Genesis 1</h1><p class="subtitle" id="editionLabel">King James Version · 1769</p></div>
+      <div class="chapteractions"><button id="compareBtn" class="softbtn">Compare KJV / WEB</button><button id="prevBtn" class="softbtn">← Previous</button><button id="nextBtn" class="softbtn">Next →</button></div>
+    </div>
+    <div class="ornament"><span>✦</span></div>
+    <article class="scripture" id="scripture"><div class="loading">Opening the library…</div></article>
+    <section class="crossref-panel" id="crossRefPanel" hidden><h3>Cross-references</h3><div id="crossRefResults"></div></section>
+    <div class="bottomnav"><button id="prevBottom" class="softbtn">← Previous chapter</button><button id="nextBottom" class="softbtn">Next chapter →</button></div>
+  </section>
+  <section id="searchView" class="view hidden">
+    <div class="eyebrow">SCRIPTURE INDEX</div><h1>Search the Scriptures</h1><p class="subtitle">Search words or phrases in the selected edition.</p>
+    <form id="searchForm" class="searchbar"><input id="searchInput" placeholder="Try “faith”, “in the beginning”…" autocomplete="off"><button>Search</button></form>
+    <div id="searchResults" class="results"></div>
+  </section>
+  <section id="plansView" class="view hidden">
+    <div class="eyebrow">DAILY SCRIPTURE</div><h1>Reading Plans</h1>
+    <p class="subtitle">A simple chapter-a-day Gospel reading plan. Your progress is saved locally in this library.</p>
+    <div class="plan-card">
+      <div class="plan-top"><div><h2>Gospels in 30 Days</h2><p class="subtitle">Mark 1–16, followed by John 1–14 · one chapter each day</p></div><strong id="planProgress">0 / 30 completed</strong></div>
+      <div class="progress-track"><div id="planProgressBar"></div></div>
+      <div id="planDays" class="plan-days"></div>
+      <div id="planCurrent" class="plan-current"></div>
+    </div>
+  </section>
+  <section id="savedView" class="view hidden">
+    <div class="eyebrow">YOUR STUDY DESK</div><h1>Bookmarks & history</h1>
+    <h2>Saved passages</h2><div id="bookmarkList" class="results"></div>
+    <h2>Personal study notes</h2><div id="notesList" class="results"></div>
+    <h2>Highlighted verses</h2><div id="highlightList" class="results"></div>
+    <h2>Cross-references</h2><p class="subtitle">Cross-reference navigation is prepared, but no verified cross-reference dataset has been imported. References will appear here when a source is added.</p>
+    <h2>Recently opened</h2><div id="historyList" class="results"></div>
+  </section>
+  <section id="updatesView" class="view hidden">
+    <div class="eyebrow">LIBRARY MAINTENANCE</div><h1>Updates</h1>
+    <p class="subtitle">Check for verified app releases. New discoveries, corrections, and additional scripture collections can be delivered through a signed release.</p>
+    <div class="plan-card update-card">
+      <h2>Update source</h2>
+      <label for="updateManifest">HTTPS update manifest address</label>
+      <input id="updateManifest" type="url" placeholder="https://your-domain.example/bible-library/update.json" autocomplete="url">
+      <label for="updatePublicKey">Trusted signing public key (Base64 X.509 Ed25519)</label>
+      <textarea id="updatePublicKey" rows="3" placeholder="Paste the public key supplied by the library publisher"></textarea>
+      <p class="subtitle">The app only accepts HTTPS releases signed by this trusted key. Android will always ask before installing an app update.</p>
+      <div class="update-actions"><button id="checkUpdates" class="softbtn">Check for updates</button><button id="installUpdate" class="softbtn" disabled>Download & install</button></div>
+      <div id="updateStatus" class="update-status" role="status">Update checks are manual. No background download is performed.</div>
+    </div>
+    <h2>What updates can contain</h2><ul class="update-list"><li>Newly discovered public-domain scripture texts and historical editions.</li><li>Corrections to book catalogues, verse labels, source notes, and metadata.</li><li>Verified cross-reference additions and study resources.</li><li>Reader improvements and Android app fixes.</li></ul>
+    <p class="subtitle">Personal notes, bookmarks, highlights, and reading progress must be preserved during library migrations. Only compatible signed releases should be installed.</p>
+  </section>
+  <footer>Text editions are identified separately. Source and editorial review notes remain part of this library.</footer>
+</main>
+</div>
+<div id="toast" class="toast" role="status"></div>
+<script src="/app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
+</body></html>

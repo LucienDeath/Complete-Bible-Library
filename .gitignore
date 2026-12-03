@@ -33,3 +33,15 @@ google-services.json
 
 # Android Profiling
 *.hprof
+# Bible databases and large data files
+*.sqlite
+*.sqlite3
+*.db
+
+# Downloadable release packages
+*.zip
+*.apk
+
+# Android build files
+.gradle/
+build/
