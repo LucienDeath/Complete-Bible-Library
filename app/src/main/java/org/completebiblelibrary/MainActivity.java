@@ -48,7 +48,7 @@ public class MainActivity extends Activity {
         if(!staged.renameTo(live)){backup.renameTo(live);throw new IOException("Could not activate the updated library database; previous library restored.");}
         // Keep one previous database as a recovery copy until a later successful release.
     }
-    private void copyAsset(String name, File out) throws IOException { try(InputStream in=getAssets().open(name); OutputStream os=new FileOutputStream(out)){ byte[] buf=new byte[1024*1024]; int n; while((n=in.read(buf))>0) os.write(buf,0,n); os.getFD().sync(); } }
+    private void copyAsset(String name, File out) throws IOException { try(InputStream in=getAssets().open(name); FileOutputStream os=new FileOutputStream(out)){ byte[] buf=new byte[1024*1024]; int n; while((n=in.read(buf))>0) os.write(buf,0,n); os.getFD().sync(); } }
     @Override public void onDestroy(){ if(server!=null) server.stop(); super.onDestroy(); }
 
     static class LocalServer extends NanoHTTPD {
