@@ -1,7 +1,7 @@
 const $=s=>document.querySelector(s);
 let catalog=null, book="OT01", chapter=1, translation="kjv1769", compare=false, currentVerses=[];
 const collectionLabel=id=>({"hebrew_bible":"OLD TESTAMENT","kjv_apocrypha":"KJV APOCRYPHA","new_testament":"NEW TESTAMENT","web_additional_apocrypha":"ADDITIONAL APOCRYPHA","septuagint_additions":"SEPTUAGINT GREEK ADDITIONS"})[id]||"SCRIPTURE";
-async function api(path,opts){const r=await fetch(path,opts);const j=await r.json();if(!r.ok)throw Error(j.error||"Request failed");return j}
+async function api(path,opts){const r=await fetch(path,opts);const j=await r.json();if(!r.ok||j.error)throw Error(j.error||"Request failed");return j}
 function toast(s){const t=$("#toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2100)}
 function selectedBook(){for(const g of catalog.groups){const b=g.books.find(x=>x.book_id===book);if(b)return {...b,group:g.name}}}
 function setView(v){["reader","search","saved","plans","updates"].forEach(x=>$("#"+x+"View").classList.toggle("hidden",x!==v));document.querySelectorAll(".navtab").forEach(x=>x.classList.toggle("active",x.dataset.view===v));if(v==="saved")loadSaved();if(v==="reader")loadChapter();if(v==="plans")loadPlan();if(v==="updates")loadUpdateSettings();$("#sidebar").classList.remove("open")}
@@ -46,8 +46,8 @@ async function loadChapter(){
   markup=`<div class="comparegrid"><section><div class="comparelabel">KJV 1769</div>${markup}</section><section><div class="comparelabel">WEB CLASSIC</div>${w.verses.map(v=>`<p class="verse"><sup class="vnum">${v.verse}</sup>${escapeHtml(v.text)}</p>`).join("")}</section></div>`;
  }
  $("#scripture").innerHTML=markup;
- $("#scripture").querySelectorAll("[data-save]").forEach(btn=>btn.onclick=()=>saveVerse(+btn.dataset.save));
- $("#scripture").querySelectorAll("[data-note]").forEach(btn=>btn.onclick=()=>editStudyNote(+btn.dataset.note));
+ $("#scripture").querySelectorAll("[data-save]").forEach(btn=>btn.onclick=()=>openStudyEditor("bookmark",+btn.dataset.save,btn));
+ $("#scripture").querySelectorAll("[data-note]").forEach(btn=>btn.onclick=()=>openStudyEditor("note",+btn.dataset.note,btn));
  $("#scripture").querySelectorAll("[data-highlight]").forEach(btn=>btn.onclick=()=>toggleHighlight(+btn.dataset.highlight,btn.dataset.color));
  $("#scripture").querySelectorAll("[data-crossref]").forEach(btn=>btn.onclick=()=>showCrossrefs(+btn.dataset.crossref));
  $("#prevBtn").disabled=chapter<=1;$("#prevBottom").disabled=chapter<=1;
@@ -62,19 +62,54 @@ async function showCrossrefs(id){
  catch(e){out.textContent=e.message}
 }
 
-async function saveVerse(id){
- const label=prompt("Bookmark label (optional):","");if(label===null)return;
- const note=prompt("Add a note (optional):","");if(note===null)return;
- await api("/api/bookmarks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({verse_id:id,label,note})});
- toast("Passage bookmarked");
-}
-async function editStudyNote(id){
- const existing=studyState.notes.find(x=>x.verse_id===id);
- const note=prompt(existing?"Edit your personal study note:":"Write a personal study note:",existing?.note||"");
- if(note===null)return;
- if(!note.trim()){toast("Note left unchanged");return}
- await api("/api/notes",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({verse_id:id,note})});
- toast("Study note saved");loadChapter();
+function openStudyEditor(mode,id,trigger){
+ const dialog=$("#studyEditor"),form=$("#studyEditorForm"),label=$("#studyEditorLabel"),note=$("#studyEditorNote");
+ const submit=$("#studyEditorSubmit"),cancel=$("#studyEditorCancel"),error=$("#studyEditorError");
+ if(dialog.open)return;
+ const bookmark=mode==="bookmark";
+ const existing=bookmark?null:studyState.notes.find(x=>x.verse_id===id);
+ $("#studyEditorTitle").textContent=bookmark?"Save bookmark":existing?"Edit study note":"Write a study note";
+ $("#studyEditorLabelField").hidden=!bookmark;
+ $("#studyEditorNoteLabel").textContent=bookmark?"Bookmark note (optional)":"Study note";
+ label.value="";
+ note.value=existing?.note||"";
+ error.textContent="";
+ submit.disabled=false;cancel.disabled=false;
+ cancel.onclick=()=>dialog.close();
+ dialog.oncancel=e=>{if(submit.disabled)e.preventDefault()};
+ dialog.onclose=()=>{if(trigger?.isConnected)trigger.focus()};
+ form.onsubmit=async e=>{
+  e.preventDefault();
+  if(submit.disabled)return;
+  const noteText=note.value.trim();
+  if(!bookmark&&!noteText){
+   error.textContent="Write a note before saving.";
+   note.focus();
+   return;
+  }
+  submit.disabled=true;cancel.disabled=true;error.textContent="";
+  try{
+   const payload=bookmark?{verse_id:id,label:label.value.trim(),note:noteText}:{verse_id:id,note:noteText};
+   await api(bookmark?"/api/bookmarks":"/api/notes",{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)
+   });
+   if(!bookmark){
+    studyState.notes=studyState.notes.filter(x=>x.verse_id!==id);
+    studyState.notes.push({verse_id:id,note:noteText});
+    const button=$("#scripture").querySelector(`[data-note="${id}"]`);
+    if(button)button.textContent="✎ Edit note";
+   }
+   dialog.close();
+   toast(bookmark?"Passage bookmarked":"Study note saved");
+  }catch(e){
+   error.textContent="Couldn’t save. "+e.message;
+   submit.focus();
+  }finally{
+   submit.disabled=false;cancel.disabled=false;
+  }
+ };
+ dialog.showModal();
+ (bookmark?label:note).focus();
 }
 async function toggleHighlight(id,current){
  const colors=["gold","green","blue"];

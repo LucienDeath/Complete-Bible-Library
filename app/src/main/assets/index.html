@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#1e2a26"><title>The Complete Bible Library</title>
-<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css?reader=3">
 </head>
 <body>
 <header class="topbar">
@@ -87,6 +87,22 @@
   <footer>Text editions are identified separately. Source and editorial review notes remain part of this library.</footer>
 </main>
 </div>
+<dialog id="studyEditor" class="study-editor" aria-labelledby="studyEditorTitle">
+  <form id="studyEditorForm">
+    <h2 id="studyEditorTitle"></h2>
+    <label id="studyEditorLabelField" for="studyEditorLabel">Bookmark label (optional)
+      <input id="studyEditorLabel" type="text">
+    </label>
+    <label for="studyEditorNote"><span id="studyEditorNoteLabel"></span>
+      <textarea id="studyEditorNote" rows="4"></textarea>
+    </label>
+    <p id="studyEditorError" role="alert"></p>
+    <div class="study-editor-actions">
+      <button id="studyEditorCancel" type="button" class="softbtn">Cancel</button>
+      <button id="studyEditorSubmit" type="submit" class="softbtn">Save</button>
+    </div>
+  </form>
+</dialog>
 <div id="toast" class="toast" role="status"></div>
-<script src="/app.js"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
+<script src="/app.js?reader=3"></script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("/sw.js").catch(()=>{}));}</script>
 </body></html>

@@ -15,3 +15,15 @@ body.dark .verse.highlight-gold{background:#66552e}body.dark .verse.highlight-gr
 
 .crossref-jump{border:0;background:transparent;color:var(--accent);padding:0;text-align:left;text-decoration:underline;cursor:pointer;font:inherit}
 .update-card{max-width:760px;margin:22px 0;padding:22px}.update-card label{display:block;margin:16px 0 7px;font-weight:650}.update-card input,.update-card textarea{width:100%;box-sizing:border-box;border:1px solid var(--line,#d8ddd8);border-radius:10px;padding:12px;background:var(--surface,#fff);color:inherit;font:inherit}.update-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.update-actions button:disabled{opacity:.45;cursor:not-allowed}.update-status{padding:14px;margin-top:16px;border-radius:10px;background:var(--soft,#f1f4f1);line-height:1.5}.update-list{line-height:1.8}
+
+.study-editor{box-sizing:border-box;width:min(30rem,calc(100% - 2rem));max-height:85vh;border:1px solid #a4aaa3;border-radius:12px;padding:1.25rem;background:#fff;color:#263238;overflow:auto}
+.study-editor::backdrop{background:rgba(0,0,0,.55)}
+.dark .study-editor{background:#202a2e;color:#f2f5f0}
+.study-editor h2{margin:0 0 1rem}
+.study-editor label{display:block;margin:.75rem 0}
+.study-editor label[hidden]{display:none}
+.study-editor input,.study-editor textarea{display:block;box-sizing:border-box;width:100%;padding:.5rem;margin-top:.35rem;font:inherit;color:inherit;background:transparent;border:1px solid #828a83;border-radius:4px}
+.study-editor-actions{display:flex;justify-content:flex-end;gap:.5rem}
+#studyEditorError{color:#a51f24}
+.dark #studyEditorError{color:#ffb3b5}
+#studyEditorError:empty{margin:0}
